@@ -1,0 +1,4 @@
+﻿We are seeking a Python developer with experience in FastAPI, Streamlit,
+REST APIs, and text processing. Familiarity with TF-IDF, cosine similarity,
+and basic data cleaning is a plus. You will collaborate with product teams
+and write clean, readable code.
