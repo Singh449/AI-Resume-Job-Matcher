@@ -1,94 +1,111 @@
-﻿# AI Resume-Job Matcher
+# AI Resume–Job Matcher
 
-A clean, minimal full-stack scaffold for matching a resume to a job description using TF-IDF + cosine similarity. Built to stay small, readable, and explainable.
+A local full-stack application that compares a resume with a job description. It uses TF-IDF and cosine similarity to provide a match score, shared keywords, and job terms absent from the resume.
 
-## Features
-- Similarity score with matched and missing keywords
-- Stateless FastAPI backend for analysis
-- Streamlit frontend for quick local demos
-- No auth, no database, no file uploads
+> This is a tailoring assistant, not an automated hiring decision. Only add skills and experience you genuinely have.
 
-## Tech Stack
-- Python
-- FastAPI
-- Streamlit
-- scikit-learn (TF-IDF + cosine similarity)
+## What it includes
 
-## Project Structure
-```
-resume-job-matcher/
-├── backend/
-│   ├── main.py
-│   ├── matcher.py
-│   ├── preprocess.py
-│   └── model/
-│       └── tfidf.pkl
-├── frontend/
-│   └── app.py
-├── data/
-│   └── job_posts/
-│       └── sample_job.txt
-├── requirements.txt
-└── README.md
-```
+- Polished Streamlit interface with clear/reset actions, a sample job, and result states
+- Pasted-text and **TXT, PDF, DOCX** uploads for resumes and job descriptions
+- FastAPI API with input validation, CORS, and a health endpoint
+- A fresh TF-IDF vocabulary per comparison, so earlier analyses never affect new results
+- Automated matching tests
 
-## Setup
+## Requirements
 
-1) Create a virtual environment (recommended)
+- Python 3.10 or newer
+- `pip`
 
-```bash
+## Install
+
+Run these commands in the project directory.
+
+### Windows PowerShell
+
+```powershell
 python -m venv .venv
-```
-
-2) Activate it
-
-Windows PowerShell:
-```bash
 .\.venv\Scripts\Activate.ps1
-```
-
-macOS/Linux:
-```bash
-source .venv/bin/activate
-```
-
-3) Install dependencies
-
-```bash
+python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-## Run Locally
+If activation is blocked, run this once in the same PowerShell window:
 
-1) Start the API
-
-```bash
-uvicorn backend.main:app --reload
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 ```
 
-2) Start the Streamlit UI (in a new terminal)
+### macOS/Linux
 
 ```bash
-streamlit run frontend/app.py
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -r requirements.txt
 ```
 
-## Model Artifact (tfidf.pkl)
+## Run the app
 
-The TF-IDF vectorizer is stored at `backend/model/tfidf.pkl`.
-- This file is generated automatically on the first `/analyze` call.
-- It is safe to delete locally; the app will recreate it.
-- If you do not commit binaries to GitHub, add it to `.gitignore`.
+Open two terminals in the project root and activate the virtual environment in both.
+
+Terminal 1 — start the API:
+
+```bash
+python -m uvicorn backend.main:app --reload
+```
+
+Check [http://localhost:8000/health](http://localhost:8000/health). It should return:
+
+```json
+{"status":"ok"}
+```
+
+Terminal 2 — start the UI:
+
+```bash
+python -m streamlit run frontend/app.py
+```
+
+Open the URL Streamlit prints (usually [http://localhost:8501](http://localhost:8501)), then upload or paste both documents and select **Analyze match**.
+
+## Test
+
+With the environment activated:
+
+```bash
+python -m pytest
+```
+
+To manually test the API on Windows PowerShell:
+
+```powershell
+Invoke-RestMethod -Method Post http://localhost:8000/analyze -ContentType 'application/json' -Body '{"resume_text":"Python developer with FastAPI and REST API experience.","job_text":"Python developer needed for FastAPI, REST APIs, and Docker."}'
+```
 
 ## API
 
-- `GET /health` -> `{ "status": "ok" }`
-- `POST /analyze` -> `{ match_percent, matched_keywords, missing_keywords }`
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /health` | Service availability check |
+| `POST /analyze` | Match a resume against a job description |
 
-Example payload:
+`POST /analyze` body:
 
 ```json
 {
-  "resume_text": "...",
-  "job_text": "..."
+  "resume_text": "…",
+  "job_text": "…"
 }
+```
+
+The response includes `match_percent`, `matched_keywords`, `missing_keywords`, and word counts.
+
+## Project layout
+
+```text
+backend/        FastAPI service and matching logic
+frontend/       Streamlit application
+data/job_posts/ Sample job description
+tests/          Automated tests
 ```

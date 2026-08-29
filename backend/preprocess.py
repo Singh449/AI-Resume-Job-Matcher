@@ -1,9 +1,8 @@
-﻿import re
-
+import re
 
 def clean_text(text: str) -> str:
-    # Keep only simple word tokens so the model stays easy to explain.
+    """Normalize text while retaining common technology names."""
     text = text.lower()
+    text = text.replace("c++", "cplusplus").replace("c#", "csharp")
     text = re.sub(r"[^a-z0-9\s]", " ", text)
-    text = re.sub(r"\s+", " ", text).strip()
-    return text
+    return re.sub(r"\s+", " ", text).strip()
